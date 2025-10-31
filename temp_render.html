@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Markdown Render</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1, h2, h3, h4, h5, h6 {
+            color: #2c3e50;
+            margin-top: 1.5em;
+            margin-bottom: 0.5em;
+        }
+        h1 { border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        h2 { border-bottom: 1px solid #bdc3c7; padding-bottom: 5px; }
+        code {
+            background: #f8f9fa;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.9em;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 1em 0;
+        }
+        pre code {
+            background: none;
+            padding: 0;
+        }
+        blockquote {
+            border-left: 4px solid #3498db;
+            margin: 1em 0;
+            padding-left: 1em;
+            color: #555;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 1em 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+        }
+        .mermaid {
+            text-align: center;
+            margin: 2em 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .pz-root { position: relative; overflow: hidden; background: transparent; }
+        .pz-viewport { transform-origin: 0 0; will-change: transform; display: inline-block; }
+        .pz-wrapper { display: inline-block; }
+        .zoom-controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 8px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 6px;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .zoom-controls button {
+            background: #2c3e50;
+            color: #ffffff;
+            border: 0;
+            border-radius: 4px;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 16px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        .zoom-controls button:hover { 
+            background: #34495e; 
+        }
+        .zoom-controls button:active { 
+            background: #1a252f; 
+            transform: scale(0.95);
+        }
+        ul, ol {
+            margin: 1em 0;
+            padding-left: 2em;
+        }
+        li {
+            margin: 0.5em 0;
+        }
+        a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        hr {
+            border: none;
+            border-top: 1px solid #bdc3c7;
+            margin: 2em 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Component Interaction Diagrams</h1>
+<h2>Admin Panel Component Relationships</h2>
+<div class="mermaid">graph TD
+    subgraph "Routing Layer"
+        A[Vue Router] --> B[/admin Route]
+        A --> C[/ Home Route]
+    end
+
+    subgraph "Authentication Layer"
+        B --> D[AdminLoginView]
+        D --> E[Secret Validation]
+        E --> F{Authenticated?}
+        F -->|Yes| G[AdminDashboardView]
+        F -->|No| D
+    end
+
+    subgraph "Dashboard Layer"
+        G --> H[v-tabs Component]
+        H --> I[Groups Tab]
+        H --> J[Agents Tab]
+        H --> K[Import/Export Tab]
+    end
+
+    subgraph "Groups Management"
+        I --> L[GroupList]
+        L --> M[GroupFormDialog]
+        L --> N[DragDrop Handler]
+        M --> O[Form Validation]
+        N --> P[Reorder Logic]
+    end
+
+    subgraph "Agents Management"
+        J --> Q[AgentList]
+        Q --> R[AgentFormDialog]
+        Q --> S[DragDrop Handler]
+        R --> T[Form Validation]
+        S --> U[Reorder Logic]
+    end
+
+    subgraph "Import/Export"
+        K --> V[ImportExportPanel]
+        V --> W[File Input Handler]
+        V --> X[Download Handler]
+        W --> Y[JSON Parser]
+        X --> Z[Blob Generator]
+    end
+
+    subgraph "State Management"
+        AA[useCatalogEditor] --> BB[Working Copy State]
+        AA --> CC[CRUD Operations]
+        AA --> DD[Validation Layer]
+        AA --> EE[LocalStorage Manager]
+        AA --> FF[Import/Export Logic]
+    end
+
+    subgraph "Validation Layer"
+        DD --> GG[catalogSchema]
+        GG --> HH[Group Validation]
+        GG --> II[Agent Validation]
+        GG --> JJ[Structure Validation]
+    end
+
+    subgraph "UI Components"
+        L --> KK[v-data-table]
+        Q --> LL[v-data-table]
+        M --> MM[v-form]
+        R --> NN[v-form]
+        V --> OO[v-file-input]
+        V --> PP[v-btn]
+    end
+
+    %% Connections
+    L -.->|uses| AA
+    Q -.->|uses| AA
+    V -.->|uses| AA
+    M -.->|validates with| GG
+    R -.->|validates with| GG
+    Y -.->|validates with| GG
+    Z -.->|uses| BB
+
+    classDef routing fill:#1976d2,color:#fff
+    classDef auth fill:#f44336,color:#fff
+    classDef dashboard fill:#4caf50,color:#fff
+    classDef crud fill:#ff9800,color:#000
+    classDef state fill:#9c27b0,color:#fff
+    classDef validation fill:#795548,color:#fff
+    classDef ui fill:#607d8b,color:#fff
+
+    class A,B,C routing
+    class D,E,F auth
+    class G,H,I,J,K dashboard
+    class L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z crud
+    class AA,BB,CC,DD,EE,FF state
+    class GG,HH,II,JJ validation
+    class KK,LL,MM,NN,OO,PP ui</div><h2>Data Flow Interactions</h2>
+<div class="mermaid">graph LR
+    subgraph "User Input"
+        A[User Actions] --> B[Form Inputs]
+        A --> C[Button Clicks]
+        A --> D[File Uploads]
+        A --> E[Drag Operations]
+    end
+
+    subgraph "Event Handling"
+        B --> F[Input Handlers]
+        C --> G[Click Handlers]
+        D --> H[File Handlers]
+        E --> I[Drag Handlers]
+    end
+
+    subgraph "Validation Layer"
+        F --> J[Field Validation]
+        G --> K[Action Validation]
+        H --> L[File Validation]
+        I --> M[Operation Validation]
+    end
+
+    subgraph "State Updates"
+        J --> N[Form State]
+        K --> O[UI State]
+        L --> P[Import State]
+        M --> Q[Working Copy]
+    end
+
+    subgraph "Persistence"
+        Q --> R[LocalStorage]
+        Q --> S[Export File]
+    end
+
+    subgraph "UI Updates"
+        N --> T[Form Feedback]
+        O --> U[Component Re-render]
+        P --> V[Success Messages]
+        R --> W[Draft Recovery]
+    end
+
+    classDef input fill:#4caf50,color:#fff
+    classDef event fill:#2196f3,color:#fff
+    classDef validation fill:#ff9800,color:#000
+    classDef state fill:#9c27b0,color:#fff
+    classDef persistence fill:#795548,color:#fff
+    classDef ui fill:#f44336,color:#fff
+
+    class A,B,C,D,E input
+    class F,G,H,I event
+    class J,K,L,M validation
+    class N,O,P,Q state
+    class R,S persistence
+    class T,U,V,W ui</div><h2>Component Communication Patterns</h2>
+<div class="mermaid">graph TD
+    subgraph "Parent-Child Communication"
+        A[AdminDashboardView] -->|props| B[GroupList]
+        A -->|props| C[AgentList]
+        A -->|props| D[ImportExportPanel]
+
+        B -->|emits| A
+        C -->|emits| A
+        D -->|emits| A
+    end
+
+    subgraph "Composable Injection"
+        E[useCatalogEditor] -->|reactive state| A
+        E -->|CRUD methods| B
+        E -->|CRUD methods| C
+        E -->|import/export| D
+
+        F[catalogSchema] -->|validation| E
+        G[LocalStorage] -->|persistence| E
+    end
+
+    subgraph "Dialog Management"
+        B -->|v-model| H[GroupFormDialog]
+        C -->|v-model| I[AgentFormDialog]
+
+        H -->|emits| B
+        I -->|emits| C
+    end
+
+    subgraph "Event Bubbling"
+        J[AgentCard] -->|view-details| K[AgentsGrid]
+        K -->|change-agent| L[HomeView]
+
+        M[GroupFormDialog] -->|saved| B
+        N[AgentFormDialog] -->|saved| C
+    end
+
+    subgraph "Cross-Component Updates"
+        E -->|reactive updates| A
+        A -->|force update| B
+        A -->|force update| C
+        A -->|force update| D
+    end
+
+    classDef parent fill:#1976d2,color:#fff
+    classDef child fill:#4caf50,color:#fff
+    classDef composable fill:#9c27b0,color:#fff
+    classDef dialog fill:#ff9800,color:#000
+    classDef event fill:#f44336,color:#fff
+    classDef reactive fill:#795548,color:#fff
+
+    class A parent
+    class B,C,D child
+    class E,F,G composable
+    class H,I dialog
+    class J,K,L,M,N event</div><h2>Error Handling Flow</h2>
+<div class="mermaid">graph TD
+    subgraph "Error Sources"
+        A[Network Errors] --> B[Error Handler]
+        C[Validation Errors] --> B
+        D[File Errors] --> B
+        E[State Errors] --> B
+    end
+
+    subgraph "Error Processing"
+        B --> F{Error Type?}
+        F -->|Network| G[Retry Logic]
+        F -->|Validation| H[User Feedback]
+        F -->|File| I[File Validation]
+        F -->|State| J[State Recovery]
+    end
+
+    subgraph "Error Presentation"
+        G --> K[Loading States]
+        H --> L[Form Errors]
+        I --> M[Alert Messages]
+        J --> N[Draft Recovery]
+    end
+
+    subgraph "Recovery Actions"
+        K --> O[Retry Button]
+        L --> P[Field Highlighting]
+        M --> Q[Error Dialogs]
+        N --> R[Restore Draft]
+    end
+
+    classDef source fill:#f44336,color:#fff
+    classDef process fill:#ff9800,color:#000
+    classDef presentation fill:#9c27b0,color:#fff
+    classDef recovery fill:#4caf50,color:#fff
+
+    class A,C,D,E source
+    class B,F process
+    class G,H,I,J presentation
+    class K,L,M,N recovery
+    class O,P,Q,R presentation</div><h2>Performance Optimization Interactions</h2>
+<div class="mermaid">graph TD
+    subgraph "Optimization Strategies"
+        A[Reactive Optimization] --> B[Computed Properties]
+        A --> C[Watch Effects]
+        A --> D[Shallow Refs]
+
+        E[Render Optimization] --> F[v-memo]
+        E --> G[Key Management]
+        E --> H[Conditional Rendering]
+
+        I[State Optimization] --> J[Debounced Saves]
+        I --> K[Lazy Loading]
+        I --> L[Memory Cleanup]
+    end
+
+    subgraph "Component Level"
+        B --> M[Filtered Agents]
+        C --> N[Validation Triggers]
+        D --> O[Working Copy Updates]
+
+        F --> P[List Items]
+        G --> Q[Dynamic Keys]
+        H --> R[Tab Content]
+    end
+
+    subgraph "Composable Level"
+        J --> S[LocalStorage Saves]
+        K --> T[Catalog Loading]
+        L --> U[Event Listeners]
+    end
+
+    subgraph "Performance Monitoring"
+        V[Performance Metrics] --> W[Bundle Size]
+        V --> X[Render Time]
+        V --> Y[Memory Usage]
+
+        W --> Z[Code Splitting]
+        X --> AA[Virtual Scrolling]
+        Y --> BB[Object Cleanup]
+    end
+
+    classDef strategy fill:#1976d2,color:#fff
+    classDef component fill:#4caf50,color:#fff
+    classDef composable fill:#9c27b0,color:#fff
+    classDef monitoring fill:#f44336,color:#fff
+
+    class A,E,I strategy
+    class B,C,D,F,G,H,J,K,L component
+    class M,N,O,P,Q,R composable
+    class S,T,U monitoring
+    class V,W,X,Y,Z,AA,BB component</div>
+    </div>
+
+    <!-- Mermaid.js + svg-pan-zoom -->
+    <script type="module">
+        import mermaid from 'https://cdn.skypack.dev/mermaid@10.6.1';
+
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            securityLevel: 'loose',
+            fontFamily: 'arial',
+            fontSize: 14
+        });
+
+        // Renderizar todos los diagramas Mermaid y habilitar pan/zoom con svg-pan-zoom
+        document.addEventListener('DOMContentLoaded', function() {
+            mermaid.init(undefined, document.querySelectorAll('.mermaid'));
+
+            // Cargar svg-pan-zoom (UMD) desde CDN
+            function loadSvgPanZoom() {
+                return new Promise(function(resolve, reject) {
+                    if (window.svgPanZoom) return resolve();
+                    const s = document.createElement('script');
+                    s.src = 'https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js';
+                    s.onload = () => resolve();
+                    s.onerror = reject;
+                    document.head.appendChild(s);
+                });
+            }
+
+            // Función para añadir controles DESPUÉS de que Mermaid termine completamente
+            function setupPanZoomOnce() {
+                document.querySelectorAll('.mermaid svg').forEach(function(svg) {
+                    // Verificar si ya tiene controles o ya fue procesado
+                    var container = svg.closest('.mermaid');
+                    if (!container) return;
+                    
+                    if (svg.dataset.panZoomEnabled === 'complete') return;
+                    
+                    // Verificar que el SVG tenga contenido completo (no solo placeholder)
+                    if (svg.querySelector('g.root') || svg.querySelector('g.nodes')) {
+                        loadSvgPanZoom().then(function() {
+                            if (svg.dataset.panZoomEnabled === 'complete') return;
+                            try {
+                                // Ajustes básicos de tamaño
+                                svg.removeAttribute('width');
+                                svg.removeAttribute('height');
+                                svg.style.width = '100%';
+                                svg.style.minHeight = '400px';
+                                svg.style.height = 'auto';
+
+                                // Inicializar svg-pan-zoom (sin controles nativos para evitar duplicados)
+                                var panZoomInstance = window.svgPanZoom(svg, {
+                                    zoomEnabled: true,
+                                    controlIconsEnabled: false,
+                                    fit: true,
+                                    center: true,
+                                    minZoom: 0.2,
+                                    maxZoom: 10,
+                                    dblClickZoomEnabled: true,
+                                });
+                                // Guardar la instancia en el SVG para acceso posterior
+                                svg._panZoomInstance = panZoomInstance;
+                                svg.dataset.panZoomEnabled = 'complete';
+                                ensureControls(container, svg); // añade nuestros +/-/reset por consistencia
+                            } catch (e) {
+                                console.error('svg-pan-zoom init error:', e);
+                            }
+                        });
+                    }
+                });
+            }
+            
+            // Usar MutationObserver para detectar cuando Mermaid termina de renderizar
+            var processedContainers = new Set();
+            var observer = new MutationObserver(function(mutations) {
+                mutations.forEach(function(mutation) {
+                    if (mutation.type === 'childList') {
+                        mutation.addedNodes.forEach(function(node) {
+                            if (node.nodeType === 1 && node.tagName === 'SVG') {
+                                var container = node.closest('.mermaid');
+                                if (container && !processedContainers.has(container)) {
+                                    processedContainers.add(container);
+                                    setTimeout(function() {
+                                        if (!node.dataset.panZoomEnabled || node.dataset.panZoomEnabled !== 'complete') {
+                                            loadSvgPanZoom().then(function(){
+                                                try {
+                                                    node.removeAttribute('width');
+                                                    node.removeAttribute('height');
+                                                    node.style.width = '100%';
+                                                    node.style.minHeight = '400px';
+                                                    node.style.height = 'auto';
+                                                    var panZoomInstance = window.svgPanZoom(node, {
+                                                        zoomEnabled: true,
+                                                        controlIconsEnabled: false,
+                                                        fit: true,
+                                                        center: true,
+                                                        minZoom: 0.2,
+                                                        maxZoom: 10,
+                                                        dblClickZoomEnabled: true
+                                                    });
+                                                    // Guardar la instancia en el SVG para acceso posterior
+                                                    node._panZoomInstance = panZoomInstance;
+                                                    node.dataset.panZoomEnabled = 'complete';
+                                                    ensureControls(node.closest('.mermaid'), node);
+                                                } catch (e) {
+                                                    console.error('svg-pan-zoom init error:', e);
+                                                }
+                                            });
+                                        }
+                                    }, 200);
+                                }
+                            }
+                        });
+                    }
+                });
+                setupPanZoomOnce();
+            });
+            
+            // Observar todos los contenedores
+            document.querySelectorAll('.mermaid').forEach(function(container) {
+                observer.observe(container, { 
+                    childList: true, 
+                    subtree: true,
+                    attributes: true,
+                    attributeFilter: ['data-processed']
+                });
+            });
+            
+            // Intentos periódicos para casos donde el observer no detecte
+            var attempts = 0;
+            var interval = setInterval(function() {
+                attempts++;
+                setupPanZoomOnce();
+                if (attempts > 20 || document.querySelectorAll('.mermaid svg').length > 0) {
+                    clearInterval(interval);
+                }
+            }, 200);
+            
+            // Limpiar después de 5 segundos
+            setTimeout(function() {
+                clearInterval(interval);
+                observer.disconnect();
+                setupPanZoomOnce();
+            }, 5000);
+        });
+
+        // Función para crear/actualizar controles (usará svg-pan-zoom internamente)
+        function ensureControls(container, svg) {
+                var existingControls = container.querySelector('.zoom-controls');
+                if (existingControls) return existingControls;
+                
+                var controls = document.createElement('div');
+                controls.className = 'zoom-controls';
+                controls.setAttribute('data-zoom-controls', 'true');
+                controls.innerHTML = '<button data-act="in" title="Zoom In">+</button><button data-act="out" title="Zoom Out">−</button><button data-act="reset" title="Reset Zoom">⟲</button>';
+                container.style.position = 'relative';
+                container.appendChild(controls);
+
+                controls.addEventListener('click', function(ev) {
+                    var act = ev.target.getAttribute('data-act');
+                    if (!act) return;
+                    // Usar la instancia guardada en el SVG
+                    var api = svg && svg._panZoomInstance ? svg._panZoomInstance : null;
+                    if (!api) {
+                        console.warn('PanZoom API no disponible');
+                        return;
+                    }
+                    if (act === 'in') api.zoomIn();
+                    if (act === 'out') api.zoomOut();
+                    if (act === 'reset') { 
+                        api.resetZoom();
+                        api.center();
+                        api.fit();
+                    }
+                });
+                
+                return controls;
+            }
+            
+            // Nota: los controles se añaden durante la inicialización del pan/zoom
+            // (sin acciones adicionales)
+    </script>
+</body>
+</html>
