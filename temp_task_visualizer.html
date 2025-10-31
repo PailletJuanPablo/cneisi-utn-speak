@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Visualizer - Becoming AI Native</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+        header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 20px;
+            background: rgba(0,0,0,0.1);
+        }
+        .stat {
+            text-align: center;
+            color: white;
+        }
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            display: block;
+        }
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+        .tasks-section {
+            padding: 30px;
+        }
+        .section-title {
+            font-size: 1.8em;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+        .task-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            border-left: 5px solid #95a5a6;
+            animation: slideIn 0.5s ease-out;
+        }
+        .task-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        .task-card.completed {
+            border-left-color: #27ae60;
+            background: linear-gradient(135deg, #d5f4e6, #ffffff);
+            animation: completeGlow 0.6s ease-out;
+        }
+        .task-card.todo {
+            border-left-color: #e74c3c;
+            background: linear-gradient(135deg, #fdf2f2, #ffffff);
+        }
+        .task-card.in-progress {
+            border-left-color: #f39c12;
+            background: linear-gradient(135deg, #fef5e7, #ffffff);
+        }
+        .task-card.current-task {
+            border-left-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.3);
+        }
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        .task-id {
+            background: #34495e;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        .task-title {
+            font-size: 1.3em;
+            color: #2c3e50;
+            font-weight: 600;
+            flex: 1;
+            margin-left: 15px;
+        }
+        .task-status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .status-todo { background: #e74c3c; color: white; }
+        .status-completed { background: #27ae60; color: white; }
+        .status-in_progress { background: #f39c12; color: white; }
+        .task-description {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+        }
+        .task-details {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 15px;
+        }
+        .task-details dt {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            margin-top: 10px;
+        }
+        .task-details dd {
+            margin-bottom: 10px;
+        }
+        .task-details pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 0.85em;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #ecf0f1;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            transition: width 0.8s ease;
+            border-radius: 4px;
+        }
+        .last-updated {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+            font-style: italic;
+            border-top: 1px solid #ecf0f1;
+        }
+        .refresh-notice {
+            background: #e8f5e8;
+            border: 1px solid #27ae60;
+            color: #27ae60;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: center;
+            font-weight: 500;
+        }
+        .live-indicator {
+            background: #d4edda;
+            border: 1px solid #28a745;
+            color: #155724;
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            text-align: center;
+            font-weight: 500;
+            animation: pulse 2s infinite;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes completeGlow {
+            0% { box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3); }
+            50% { box-shadow: 0 4px 15px rgba(39, 174, 96, 0.6); }
+            100% { box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3); }
+        }
+        @keyframes highlightPulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(52, 152, 219, 0.5); }
+            50% { box-shadow: 0 0 30px rgba(52, 152, 219, 0.8); }
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+        }
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #e74c3c;
+        }
+        @media (max-width: 768px) {
+            .container { margin: 10px; }
+            header { padding: 20px; }
+            .tasks-section { padding: 20px; }
+            .task-header { flex-direction: column; align-items: flex-start; }
+            .task-title { margin-left: 0; margin-top: 10px; }
+            .stats { flex-direction: column; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 id="page-title">🚀 Task Visualizer</h1>
+            <p>Real-time progress tracking for Becoming AI Native project</p>
+        </header>
+        
+        <div class="stats" id="stats">
+            <!-- Stats will be populated by JS -->
+        </div>
+        
+        <div class="tasks-section">
+            <h2 class="section-title">Current Tasks</h2>
+            <div id="live-indicator" class="live-indicator" style="display: none;">
+                🔄 Live Mode: Detecting changes... Last update: <span id="live-last-update"></span>
+            </div>
+            <div class="refresh-notice">
+                <strong>ℹ️ Live Updates:</strong> Modifica <code>docs/tasks.json</code> y verás los cambios automáticamente en ~1 segundo. 
+                Presiona Ctrl+C para detener el watcher.
+            </div>
+            <div id="progress-bar">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+                </div>
+            </div>
+            <div id="tasks-container" class="loading">
+                <p>🔄 Procesando tareas...</p>
+            </div>
+            <div id="error-container" class="error" style="display: none;"></div>
+        </div>
+        
+        <div class="last-updated" id="last-updated">
+            Generated: <span id="generated-time"></span>
+        </div>
+    </div>
+
+    <script>
+        // Embedded tasks data - no fetch required
+        let TASKS_DATA = {"feature_title":"Admin Panel for Agents Management","version":1,"status":"implementation","currentTaskId":"T02","tasks":[{"id":"T01","title":"Create Catalog Schema Validator","description":"Define JSON schema for catalog validation to prevent data corruption and ensure type safety.","command":"/generate","params":{"type":"utility","target_file":"src/utils/catalogSchema.js","description":"JSON schema validator for groups and agents with required fields and constraints"},"status":"completed","acceptance_criteria":["Schema validates required fields: id, name, description for groups and agents","Enforces unique IDs within appropriate scopes","Validates emoji and tag formats","Exports validation functions for runtime use"]},{"id":"T02","title":"Refine Schema Validator","description":"Automatically refine the schema validator code, adding documentation and ensuring best practices.","command":"/refine","params":{"target_file":"src/utils/catalogSchema.js"},"status":"completed","acceptance_criteria":["Complete JSDoc documentation","TypeScript-style JSDoc annotations","Error messages are user-friendly","Code follows Vue.js project conventions"]},{"id":"T03","title":"Create Admin Route and Auth Gate","description":"Add /admin route with AdminLoginView component and basic secret authentication.","command":"/generate","params":{"type":"component","target_file":"src/views/AdminLoginView.vue","description":"Login screen that compares user input to VITE_ADMIN_SECRET"},"status":"todo","acceptance_criteria":["Route /admin is added to router","AdminLoginView renders with secret input field","Authentication compares to import.meta.env.VITE_ADMIN_SECRET","Successful auth redirects to AdminDashboardView","Failed auth shows error message"]},{"id":"T04","title":"Refine Auth Gate","description":"Refine the authentication gate code for security and usability.","command":"/refine","params":{"target_file":"src/views/AdminLoginView.vue"},"status":"todo","acceptance_criteria":["Input sanitization implemented","No sensitive data logged","Accessible form with proper labels","Responsive design matches app theme"]},{"id":"T05","title":"Implement useCatalogEditor Composable Core","description":"Create the core catalog editor composable with state management and basic CRUD operations.","command":"/generate","params":{"type":"composable","target_file":"src/composables/useCatalogEditor.js","description":"Reactive state for working catalog copy with add/update/delete operations"},"status":"todo","acceptance_criteria":["Loads original catalog as working copy","Provides reactive groups and agents arrays","Implements addGroup, updateGroup, deleteGroup functions","Implements addAgent, updateAgent, deleteAgent functions","Includes basic error handling"]},{"id":"T06","title":"Add Validation to Catalog Editor","description":"Integrate schema validation into the catalog editor composable.","command":"/generate","params":{"type":"composable_extension","target_file":"src/composables/useCatalogEditor.js","description":"Add validation layer using catalogSchema validator"},"status":"todo","acceptance_criteria":["All CRUD operations validate input before applying changes","Returns validation errors in user-friendly format","Prevents invalid state transitions","Unique ID constraints enforced"]},{"id":"T07","title":"Add Reordering Logic to Catalog Editor","description":"Implement drag-and-drop reordering functionality for groups and agents.","command":"/generate","params":{"type":"composable_extension","target_file":"src/composables/useCatalogEditor.js","description":"Add reorderGroups and reorderAgents functions with array manipulation"},"status":"todo","acceptance_criteria":["reorderGroups function accepts from/to indices","reorderAgents function accepts groupId and from/to indices","Maintains referential integrity","Updates working copy reactively"]},{"id":"T08","title":"Add LocalStorage Drafts to Catalog Editor","description":"Implement optional autosave to LocalStorage for draft persistence.","command":"/generate","params":{"type":"composable_extension","target_file":"src/composables/useCatalogEditor.js","description":"Add saveDraft/loadDraft functions with JSON serialization"},"status":"todo","acceptance_criteria":["saveDraft serializes working copy to localStorage","loadDraft deserializes and validates draft on init","Handles corrupted localStorage gracefully","Optional feature (doesn't block if unavailable)"]},{"id":"T09","title":"Refine Catalog Editor Composable","description":"Refine the catalog editor code for performance and maintainability.","command":"/refine","params":{"target_file":"src/composables/useCatalogEditor.js"},"status":"todo","acceptance_criteria":["Complete JSDoc documentation","Reactive state optimized for performance","Error boundaries and logging","Clean separation of concerns"]},{"id":"T10","title":"Perform Security Scan on Catalog Editor","description":"Run security scan on the catalog editor to check for vulnerabilities.","command":"/secure","params":{"target_file":"src/composables/useCatalogEditor.js"},"status":"todo","acceptance_criteria":["No critical security vulnerabilities found","Input validation covers all entry points","No sensitive data exposure in logs","Security scan completes without blocking issues"]},{"id":"T11","title":"Create Admin Dashboard Layout","description":"Build the main admin dashboard with tabs for Groups, Agents, and Import/Export.","command":"/generate","params":{"type":"component","target_file":"src/views/AdminDashboardView.vue","description":"Tabbed interface for catalog management sections"},"status":"todo","acceptance_criteria":["v-tabs component with Groups, Agents, Import/Export tabs","Responsive layout matching app design","Navigation between tabs preserves state","Consistent with Vuetify design system"]},{"id":"T12","title":"Create GroupList Component","description":"Build the groups list view with add/edit/delete actions.","command":"/generate","params":{"type":"component","target_file":"src/components/admin/GroupList.vue","description":"Data table showing groups with CRUD action buttons"},"status":"todo","acceptance_criteria":["v-data-table displays groups with emoji, name, description","Action buttons for Add, Edit, Delete, Reorder","Delete shows confirmation dialog","Responsive design for mobile"]},{"id":"T13","title":"Create GroupFormDialog Component","description":"Build the group creation/editing dialog with validation.","command":"/generate","params":{"type":"component","target_file":"src/components/admin/GroupFormDialog.vue","description":"Form dialog for group CRUD with real-time validation"},"status":"todo","acceptance_criteria":["v-dialog with v-form containing all group fields","Real-time validation feedback","Unique ID validation","Handles both create and edit modes"]},{"id":"T14","title":"Create AgentList Component","description":"Build the agents list view with group filtering and CRUD actions.","command":"/generate","params":{"type":"component","target_file":"src/components/admin/AgentList.vue","description":"Data table showing agents with group context and CRUD actions"},"status":"todo","acceptance_criteria":["v-data-table displays agents with group, emoji, name, description","Group filter dropdown","Action buttons for Add, Edit, Delete, Reorder","Delete shows confirmation dialog"]},{"id":"T15","title":"Create AgentFormDialog Component","description":"Build the agent creation/editing dialog with validation and group linking.","command":"/generate","params":{"type":"component","target_file":"src/components/admin/AgentFormDialog.vue","description":"Form dialog for agent CRUD with group selection and validation"},"status":"todo","acceptance_criteria":["v-dialog with v-form containing all agent fields","Group selection dropdown populated from current groups","Tag input with chip display","Real-time validation feedback"]},{"id":"T16","title":"Implement Drag-and-Drop Reordering","description":"Add drag-and-drop functionality to GroupList and AgentList components.","command":"/generate","params":{"type":"component_extension","target_files":["src/components/admin/GroupList.vue","src/components/admin/AgentList.vue"],"description":"Integrate drag-and-drop using Vuetify or external library"},"status":"todo","acceptance_criteria":["Groups can be reordered with drag handles","Agents can be reordered within groups","Visual feedback during drag operations","Order persists in working copy"]},{"id":"T17","title":"Create ImportExportPanel Component","description":"Build the import/export interface with file upload/download functionality.","command":"/generate","params":{"type":"component","target_file":"src/components/admin/ImportExportPanel.vue","description":"File upload for import and download button for export"},"status":"todo","acceptance_criteria":["File input for JSON upload with validation","Import validates and replaces working copy","Export downloads current working copy as JSON","Error handling for invalid files"]},{"id":"T18","title":"Integrate Admin Components","description":"Wire all admin components together in the dashboard and connect to catalog editor.","command":"/generate","params":{"type":"integration","target_file":"src/views/AdminDashboardView.vue","description":"Import and connect all admin components with useCatalogEditor"},"status":"todo","acceptance_criteria":["All components receive catalog editor state","CRUD operations update working copy","Validation errors display in UI","Changes preview in main catalog view"]},{"id":"T19","title":"Add Preview Mode to Main Catalog","description":"Modify main catalog view to optionally show working copy for preview.","command":"/generate","params":{"type":"integration","target_file":"src/composables/useAgents.js","description":"Add option to load from working copy instead of static JSON"},"status":"todo","acceptance_criteria":["useAgents can accept working copy override","Admin can preview changes in main interface","Falls back to static JSON when no override"]},{"id":"T20","title":"Write Unit Tests for Catalog Editor","description":"Create comprehensive unit tests for the catalog editor composable.","command":"/test","params":{"target_file":"src/composables/useCatalogEditor.test.js","description":"Test all CRUD operations, validation, and edge cases"},"status":"todo","acceptance_criteria":["Test coverage above 80%","Tests for validation failures","Tests for reorder operations","Tests for LocalStorage integration"]},{"id":"T21","title":"Write Unit Tests for Admin Components","description":"Create unit tests for key admin components.","command":"/test","params":{"target_files":["src/components/admin/GroupFormDialog.test.js","src/components/admin/AgentFormDialog.test.js","src/components/admin/ImportExportPanel.test.js"],"description":"Test form validation, file handling, and user interactions"},"status":"todo","acceptance_criteria":["Form validation tests pass","File upload/download tests work","Component rendering tests pass"]},{"id":"T22","title":"Add End-to-End Smoke Tests","description":"Create basic E2E tests for critical admin workflows.","command":"/test","params":{"type":"e2e","description":"Test admin login, basic CRUD, and export functionality"},"status":"todo","acceptance_criteria":["Admin login workflow works","Can create/edit/delete groups and agents","Import/export functions work","No critical UI blocking bugs"]},{"id":"T23","title":"Refine All Generated Components","description":"Run refinement on all major components for consistency and best practices.","command":"/refine","params":{"target_files":["src/views/AdminDashboardView.vue","src/components/admin/GroupList.vue","src/components/admin/GroupFormDialog.vue","src/components/admin/AgentList.vue","src/components/admin/AgentFormDialog.vue","src/components/admin/ImportExportPanel.vue"]},"status":"todo","acceptance_criteria":["All components have consistent code style","Complete documentation and accessibility","Performance optimizations applied","Error handling standardized"]},{"id":"T24","title":"Create Admin Usage Documentation","description":"Write comprehensive documentation for admin panel usage and deployment.","command":"/generate","params":{"type":"documentation","target_file":"docs/admin_panel.md","description":"User guide, deployment instructions, and security notes"},"status":"todo","acceptance_criteria":["Step-by-step admin usage guide","Deployment instructions for replacing JSON","Security considerations documented","Troubleshooting section"]}],"log":[{"ts":"2025-10-31T00:00:00Z","message":"Created detailed strategic plan with quality gates and risk mitigation"},{"ts":"2025-10-31T12:00:00Z","message":"Completed T01: Created comprehensive catalog schema validator with AJV integration, JSDoc documentation, and semantic validation for unique IDs and cross-references"},{"ts":"2025-10-31T13:00:00Z","message":"Completed T02: Refined catalog schema validator with TypeScript-style JSDoc, user-friendly error messages, batch validation utility, performance optimizations, and Vue.js project conventions"}]};
+        
+        let tasks = [];
+        let currentTaskId = '';
+        let lastUpdateTime = new Date();
+
+        // Status colors and animations
+        const STATUS_CONFIG = {
+            todo: { class: 'status-todo', label: 'To Do', icon: '📋' },
+            completed: { class: 'status-completed', label: 'Completed', icon: '✅' },
+            in_progress: { class: 'status-in_progress', label: 'In Progress', icon: '⚡' }
+        };
+
+        function getTasksData() {
+            return TASKS_DATA;
+        }
+
+        function updateStats(total, completed, inProgress) {
+            const statsContainer = document.getElementById('stats');
+            const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+            
+            statsContainer.innerHTML = `
+                <div class="stat">
+                    <span class="stat-number">${total}</span>
+                    <span class="stat-label">Total Tasks</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">${completed}</span>
+                    <span class="stat-label">Completed</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">${inProgress}</span>
+                    <span class="stat-label">In Progress</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">${percentage}%</span>
+                    <span class="stat-label">Progress</span>
+                </div>
+            `;
+            
+            // Update progress bar
+            const progressFill = document.getElementById('progress-fill');
+            progressFill.style.width = `${percentage}%`;
+            progressFill.style.transition = 'width 0.8s ease';
+        }
+
+        function renderTasks(data) {
+            tasks = data.tasks || [];
+            currentTaskId = data.currentTaskId || '';
+            
+            const container = document.getElementById('tasks-container');
+            const errorContainer = document.getElementById('error-container');
+            const liveIndicator = document.getElementById('live-indicator');
+            
+            if (!tasks.length) {
+                container.innerHTML = '<p>No tasks found.</p>';
+                return;
+            }
+
+            errorContainer.style.display = 'none';
+            container.classList.remove('loading');
+            liveIndicator.style.display = 'block';
+            
+            // Sort tasks by ID to maintain order
+            tasks.sort((a, b) => a.id.localeCompare(b.id));
+            
+            // Group tasks by status for better visualization
+            const statusGroups = {
+                todo: [],
+                completed: [],
+                in_progress: []
+            };
+            
+            tasks.forEach(task => {
+                const status = task.status || 'todo';
+                if (statusGroups[status]) {
+                    statusGroups[status].push(task);
+                } else {
+                    statusGroups.todo.push(task);
+                }
+            });
+
+            let html = '';
+            
+            // Render completed tasks first (reversed to show recent completions)
+            if (statusGroups.completed.length > 0) {
+                html += '<h3 style="color: #27ae60; margin: 20px 0 10px 0; font-size: 1.4em;">✅ Completed Tasks (' + statusGroups.completed.length + ')</h3>';
+                statusGroups.completed.slice().reverse().forEach(task => {
+                    html += createTaskCard(task, true);
+                });
+            }
+            
+            // Render in_progress tasks
+            if (statusGroups.in_progress.length > 0) {
+                html += '<h3 style="color: #f39c12; margin: 20px 0 10px 0; font-size: 1.4em;">⚡ In Progress (' + statusGroups.in_progress.length + ')</h3>';
+                statusGroups.in_progress.forEach(task => {
+                    html += createTaskCard(task, false, true);
+                });
+            }
+            
+            // Render todo tasks
+            html += '<h3 style="color: #e74c3c; margin: 20px 0 10px 0; font-size: 1.4em;">📋 Pending Tasks (' + statusGroups.todo.length + ')</h3>';
+            statusGroups.todo.forEach(task => {
+                html += createTaskCard(task, false);
+            });
+
+            container.innerHTML = html;
+            
+            // Update stats
+            const total = tasks.length;
+            const completed = statusGroups.completed.length;
+            const inProgress = statusGroups.in_progress.length;
+            updateStats(total, completed, inProgress);
+            
+            // Highlight current task
+            highlightCurrentTask();
+            
+            // Update generated time
+            updateGeneratedTime();
+            
+            // Update live indicator
+            updateLiveIndicator();
+        }
+
+        function createTaskCard(task, isCompleted = false, isInProgress = false) {
+            const statusConfig = STATUS_CONFIG[task.status || 'todo'];
+            const isCurrent = task.id === currentTaskId;
+            const cardClass = isCompleted ? 'completed' : (isInProgress ? 'in-progress' : 'todo');
+            
+            const command = task.command ? `
+                <dt>Command:</dt>
+                <dd>${task.command}</dd>
+            ` : '';
+            
+            const params = task.params ? `
+                <dt>Parameters:</dt>
+                <dd><pre>${JSON.stringify(task.params, null, 2)}</pre></dd>
+            ` : '';
+            
+            const acceptance = task.acceptance_criteria ? `
+                <dt>Acceptance Criteria:</dt>
+                <dd>
+                    <ul style="margin: 0; padding-left: 20px;">
+                        ${task.acceptance_criteria.map(crit => `<li>${crit}</li>`).join('')}
+                    </ul>
+                </dd>
+            ` : '';
+
+            return `
+                <div class="task-card ${cardClass} ${isCurrent ? 'current-task' : ''}" data-task-id="${task.id}">
+                    <div class="task-header">
+                        <span class="task-id">${task.id}</span>
+                        <h3 class="task-title">${task.title}</h3>
+                        <span class="task-status ${statusConfig.class}">
+                            ${statusConfig.icon} ${statusConfig.label}
+                        </span>
+                    </div>
+                    <div class="task-description">${task.description}</div>
+                    <dl class="task-details">
+                        ${command}
+                        ${params}
+                        ${acceptance}
+                    </dl>
+                </div>
+            `;
+        }
+
+        function highlightCurrentTask() {
+            // Remove previous highlights
+            document.querySelectorAll('.current-task').forEach(el => {
+                el.classList.remove('current-task');
+            });
+            
+            // Add highlight to current task
+            const currentTaskEl = document.querySelector(`[data-task-id="${currentTaskId}"]`);
+            if (currentTaskEl) {
+                currentTaskEl.classList.add('current-task');
+                currentTaskEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                
+                // Add temporary highlight animation
+                currentTaskEl.style.animation = 'highlightPulse 2s ease-in-out';
+                setTimeout(() => {
+                    currentTaskEl.style.animation = '';
+                }, 2000);
+            }
+        }
+
+        function updateGeneratedTime() {
+            const now = new Date();
+            document.getElementById('generated-time').textContent = now.toLocaleString();
+        }
+
+        function updateLiveIndicator() {
+            const liveIndicator = document.getElementById('live-indicator');
+            const liveLastUpdate = document.getElementById('live-last-update');
+            liveLastUpdate.textContent = lastUpdateTime.toLocaleTimeString();
+        }
+
+        function loadAndRenderTasks() {
+            try {
+                const data = getTasksData();
+                renderTasks(data);
+            } catch (error) {
+                const container = document.getElementById('tasks-container');
+                container.innerHTML = 
+                    `<p class="error">Error processing tasks: ${error.message}</p>`;
+                document.getElementById('error-container').innerHTML = 
+                    `<p>Error: ${error.message}</p>`;
+                document.getElementById('error-container').style.display = 'block';
+                console.error('Task rendering error:', error);
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAndRenderTasks();
+            
+            // Update page title with feature name
+            if (TASKS_DATA.feature_title) {
+                document.getElementById('page-title').textContent = 
+                    `🚀 ${TASKS_DATA.feature_title} - Task Visualizer`;
+            }
+        });
+
+        // Auto-refresh function for live mode
+        function refreshPage() {
+            window.location.reload();
+        }
+
+        // Listen for messages from parent window (for live updates)
+        window.addEventListener('message', function(event) {
+            if (event.data.type === 'TASKS_UPDATED') {
+                TASKS_DATA = event.data.tasksData;
+                lastUpdateTime = new Date();
+                loadAndRenderTasks();
+                console.log('📊 Tasks updated via live mode');
+            }
+        });
+    </script>
+</body>
+</html>
