@@ -1,0 +1,454 @@
+{
+  "feature_title": "Admin Panel for Agents Management",
+  "version": 1,
+  "status": "implementation",
+  "currentTaskId": "T05",
+  "tasks": [
+    {
+      "id": "T01",
+      "title": "Create Catalog Schema Validator",
+      "description": "Define JSON schema for catalog validation to prevent data corruption and ensure type safety.",
+      "command": "/generate",
+      "params": {
+        "type": "utility",
+        "target_file": "src/utils/catalogSchema.js",
+        "description": "JSON schema validator for groups and agents with required fields and constraints"
+      },
+      "status": "completed",
+      "acceptance_criteria": [
+        "Schema validates required fields: id, name, description for groups and agents",
+        "Enforces unique IDs within appropriate scopes",
+        "Validates emoji and tag formats",
+        "Exports validation functions for runtime use"
+      ]
+    },
+    {
+      "id": "T02",
+      "title": "Refine Schema Validator",
+      "description": "Automatically refine the schema validator code, adding documentation and ensuring best practices.",
+      "command": "/refine",
+      "params": { "target_file": "src/utils/catalogSchema.js" },
+      "status": "completed",
+      "acceptance_criteria": [
+        "Complete JSDoc documentation",
+        "TypeScript-style JSDoc annotations",
+        "Error messages are user-friendly",
+        "Code follows Vue.js project conventions"
+      ]
+    },
+    {
+      "id": "T03",
+      "title": "Create Admin Route and Auth Gate",
+      "description": "Add /admin route with AdminLoginView component and basic secret authentication.",
+      "command": "/generate",
+      "params": {
+        "type": "component",
+        "target_file": "src/views/AdminLoginView.vue",
+        "description": "Login screen that compares user input to VITE_ADMIN_SECRET"
+      },
+      "status": "completed",
+      "acceptance_criteria": [
+        "Route /admin is added to router",
+        "AdminLoginView renders with secret input field",
+        "Authentication compares to import.meta.env.VITE_ADMIN_SECRET",
+        "Successful auth redirects to AdminDashboardView",
+        "Failed auth shows error message"
+      ]
+    },
+    {
+      "id": "T04",
+      "title": "Refine Auth Gate",
+      "description": "Refine the authentication gate code for security and usability.",
+      "command": "/refine",
+      "params": { "target_file": "src/views/AdminLoginView.vue" },
+      "status": "completed",
+      "acceptance_criteria": [
+        "Input sanitization implemented",
+        "No sensitive data logged",
+        "Accessible form with proper labels",
+        "Responsive design matches app theme"
+      ]
+    },
+    {
+      "id": "T05",
+      "title": "Implement useCatalogEditor Composable Core",
+      "description": "Create the core catalog editor composable with state management and basic CRUD operations.",
+      "command": "/generate",
+      "params": {
+        "type": "composable",
+        "target_file": "src/composables/useCatalogEditor.js",
+        "description": "Reactive state for working catalog copy with add/update/delete operations"
+      },
+      "status": "todo",
+      "acceptance_criteria": [
+        "Loads original catalog as working copy",
+        "Provides reactive groups and agents arrays",
+        "Implements addGroup, updateGroup, deleteGroup functions",
+        "Implements addAgent, updateAgent, deleteAgent functions",
+        "Includes basic error handling"
+      ]
+    },
+    {
+      "id": "T06",
+      "title": "Add Validation to Catalog Editor",
+      "description": "Integrate schema validation into the catalog editor composable.",
+      "command": "/generate",
+      "params": {
+        "type": "composable_extension",
+        "target_file": "src/composables/useCatalogEditor.js",
+        "description": "Add validation layer using catalogSchema validator"
+      },
+      "status": "todo",
+      "acceptance_criteria": [
+        "All CRUD operations validate input before applying changes",
+        "Returns validation errors in user-friendly format",
+        "Prevents invalid state transitions",
+        "Unique ID constraints enforced"
+      ]
+    },
+    {
+      "id": "T07",
+      "title": "Add Reordering Logic to Catalog Editor",
+      "description": "Implement drag-and-drop reordering functionality for groups and agents.",
+      "command": "/generate",
+      "params": {
+        "type": "composable_extension",
+        "target_file": "src/composables/useCatalogEditor.js",
+        "description": "Add reorderGroups and reorderAgents functions with array manipulation"
+      },
+      "status": "todo",
+      "acceptance_criteria": [
+        "reorderGroups function accepts from/to indices",
+        "reorderAgents function accepts groupId and from/to indices",
+        "Maintains referential integrity",
+        "Updates working copy reactively"
+      ]
+    },
+    {
+      "id": "T08",
+      "title": "Add LocalStorage Drafts to Catalog Editor",
+      "description": "Implement optional autosave to LocalStorage for draft persistence.",
+      "command": "/generate",
+      "params": {
+        "type": "composable_extension",
+        "target_file": "src/composables/useCatalogEditor.js",
+        "description": "Add saveDraft/loadDraft functions with JSON serialization"
+      },
+      "status": "todo",
+      "acceptance_criteria": [
+        "saveDraft serializes working copy to localStorage",
+        "loadDraft deserializes and validates draft on init",
+        "Handles corrupted localStorage gracefully",
+        "Optional feature (doesn't block if unavailable)"
+      ]
+    },
+    {
+      "id": "T09",
+      "title": "Refine Catalog Editor Composable",
+      "description": "Refine the catalog editor code for performance and maintainability.",
+      "command": "/refine",
+      "params": { "target_file": "src/composables/useCatalogEditor.js" },
+      "status": "todo",
+      "acceptance_criteria": [
+        "Complete JSDoc documentation",
+        "Reactive state optimized for performance",
+        "Error boundaries and logging",
+        "Clean separation of concerns"
+      ]
+    },
+    {
+      "id": "T10",
+      "title": "Perform Security Scan on Catalog Editor",
+      "description": "Run security scan on the catalog editor to check for vulnerabilities.",
+      "command": "/secure",
+      "params": { "target_file": "src/composables/useCatalogEditor.js" },
+      "status": "todo",
+      "acceptance_criteria": [
+        "No critical security vulnerabilities found",
+        "Input validation covers all entry points",
+        "No sensitive data exposure in logs",
+        "Security scan completes without blocking issues"
+      ]
+    },
+    {
+      "id": "T11",
+      "title": "Create Admin Dashboard Layout",
+      "description": "Build the main admin dashboard with tabs for Groups, Agents, and Import/Export.",
+      "command": "/generate",
+      "params": {
+        "type": "component",
+        "target_file": "src/views/AdminDashboardView.vue",
+        "description": "Tabbed interface for catalog management sections"
+      },
+      "status": "todo",
+      "acceptance_criteria": [
+        "v-tabs component with Groups, Agents, Import/Export tabs",
+        "Responsive layout matching app design",
+        "Navigation between tabs preserves state",
+        "Consistent with Vuetify design system"
+      ]
+    },
+    {
+      "id": "T12",
+      "title": "Create GroupList Component",
+      "description": "Build the groups list view with add/edit/delete actions.",
+      "command": "/generate",
+      "params": {
+        "type": "component",
+        "target_file": "src/components/admin/GroupList.vue",
+        "description": "Data table showing groups with CRUD action buttons"
+      },
+      "status": "todo",
+      "acceptance_criteria": [
+        "v-data-table displays groups with emoji, name, description",
+        "Action buttons for Add, Edit, Delete, Reorder",
+        "Delete shows confirmation dialog",
+        "Responsive design for mobile"
+      ]
+    },
+    {
+      "id": "T13",
+      "title": "Create GroupFormDialog Component",
+      "description": "Build the group creation/editing dialog with validation.",
+      "command": "/generate",
+      "params": {
+        "type": "component",
+        "target_file": "src/components/admin/GroupFormDialog.vue",
+        "description": "Form dialog for group CRUD with real-time validation"
+      },
+      "status": "todo",
+      "acceptance_criteria": [
+        "v-dialog with v-form containing all group fields",
+        "Real-time validation feedback",
+        "Unique ID validation",
+        "Handles both create and edit modes"
+      ]
+    },
+    {
+      "id": "T14",
+      "title": "Create AgentList Component",
+      "description": "Build the agents list view with group filtering and CRUD actions.",
+      "command": "/generate",
+      "params": {
+        "type": "component",
+        "target_file": "src/components/admin/AgentList.vue",
+        "description": "Data table showing agents with group context and CRUD actions"
+      },
+      "status": "todo",
+      "acceptance_criteria": [
+        "v-data-table displays agents with group, emoji, name, description",
+        "Group filter dropdown",
+        "Action buttons for Add, Edit, Delete, Reorder",
+        "Delete shows confirmation dialog"
+      ]
+    },
+    {
+      "id": "T15",
+      "title": "Create AgentFormDialog Component",
+      "description": "Build the agent creation/editing dialog with validation and group linking.",
+      "command": "/generate",
+      "params": {
+        "type": "component",
+        "target_file": "src/components/admin/AgentFormDialog.vue",
+        "description": "Form dialog for agent CRUD with group selection and validation"
+      },
+      "status": "todo",
+      "acceptance_criteria": [
+        "v-dialog with v-form containing all agent fields",
+        "Group selection dropdown populated from current groups",
+        "Tag input with chip display",
+        "Real-time validation feedback"
+      ]
+    },
+    {
+      "id": "T16",
+      "title": "Implement Drag-and-Drop Reordering",
+      "description": "Add drag-and-drop functionality to GroupList and AgentList components.",
+      "command": "/generate",
+      "params": {
+        "type": "component_extension",
+        "target_files": ["src/components/admin/GroupList.vue", "src/components/admin/AgentList.vue"],
+        "description": "Integrate drag-and-drop using Vuetify or external library"
+      },
+      "status": "todo",
+      "acceptance_criteria": [
+        "Groups can be reordered with drag handles",
+        "Agents can be reordered within groups",
+        "Visual feedback during drag operations",
+        "Order persists in working copy"
+      ]
+    },
+    {
+      "id": "T17",
+      "title": "Create ImportExportPanel Component",
+      "description": "Build the import/export interface with file upload/download functionality.",
+      "command": "/generate",
+      "params": {
+        "type": "component",
+        "target_file": "src/components/admin/ImportExportPanel.vue",
+        "description": "File upload for import and download button for export"
+      },
+      "status": "todo",
+      "acceptance_criteria": [
+        "File input for JSON upload with validation",
+        "Import validates and replaces working copy",
+        "Export downloads current working copy as JSON",
+        "Error handling for invalid files"
+      ]
+    },
+    {
+      "id": "T18",
+      "title": "Integrate Admin Components",
+      "description": "Wire all admin components together in the dashboard and connect to catalog editor.",
+      "command": "/generate",
+      "params": {
+        "type": "integration",
+        "target_file": "src/views/AdminDashboardView.vue",
+        "description": "Import and connect all admin components with useCatalogEditor"
+      },
+      "status": "todo",
+      "acceptance_criteria": [
+        "All components receive catalog editor state",
+        "CRUD operations update working copy",
+        "Validation errors display in UI",
+        "Changes preview in main catalog view"
+      ]
+    },
+    {
+      "id": "T19",
+      "title": "Add Preview Mode to Main Catalog",
+      "description": "Modify main catalog view to optionally show working copy for preview.",
+      "command": "/generate",
+      "params": {
+        "type": "integration",
+        "target_file": "src/composables/useAgents.js",
+        "description": "Add option to load from working copy instead of static JSON"
+      },
+      "status": "todo",
+      "acceptance_criteria": [
+        "useAgents can accept working copy override",
+        "Admin can preview changes in main interface",
+        "Falls back to static JSON when no override"
+      ]
+    },
+    {
+      "id": "T20",
+      "title": "Write Unit Tests for Catalog Editor",
+      "description": "Create comprehensive unit tests for the catalog editor composable.",
+      "command": "/test",
+      "params": {
+        "target_file": "src/composables/useCatalogEditor.test.js",
+        "description": "Test all CRUD operations, validation, and edge cases"
+      },
+      "status": "todo",
+      "acceptance_criteria": [
+        "Test coverage above 80%",
+        "Tests for validation failures",
+        "Tests for reorder operations",
+        "Tests for LocalStorage integration"
+      ]
+    },
+    {
+      "id": "T21",
+      "title": "Write Unit Tests for Admin Components",
+      "description": "Create unit tests for key admin components.",
+      "command": "/test",
+      "params": {
+        "target_files": [
+          "src/components/admin/GroupFormDialog.test.js",
+          "src/components/admin/AgentFormDialog.test.js",
+          "src/components/admin/ImportExportPanel.test.js"
+        ],
+        "description": "Test form validation, file handling, and user interactions"
+      },
+      "status": "todo",
+      "acceptance_criteria": [
+        "Form validation tests pass",
+        "File upload/download tests work",
+        "Component rendering tests pass"
+      ]
+    },
+    {
+      "id": "T22",
+      "title": "Add End-to-End Smoke Tests",
+      "description": "Create basic E2E tests for critical admin workflows.",
+      "command": "/test",
+      "params": {
+        "type": "e2e",
+        "description": "Test admin login, basic CRUD, and export functionality"
+      },
+      "status": "todo",
+      "acceptance_criteria": [
+        "Admin login workflow works",
+        "Can create/edit/delete groups and agents",
+        "Import/export functions work",
+        "No critical UI blocking bugs"
+      ]
+    },
+    {
+      "id": "T23",
+      "title": "Refine All Generated Components",
+      "description": "Run refinement on all major components for consistency and best practices.",
+      "command": "/refine",
+      "params": {
+        "target_files": [
+          "src/views/AdminDashboardView.vue",
+          "src/components/admin/GroupList.vue",
+          "src/components/admin/GroupFormDialog.vue",
+          "src/components/admin/AgentList.vue",
+          "src/components/admin/AgentFormDialog.vue",
+          "src/components/admin/ImportExportPanel.vue"
+        ]
+      },
+      "status": "todo",
+      "acceptance_criteria": [
+        "All components have consistent code style",
+        "Complete documentation and accessibility",
+        "Performance optimizations applied",
+        "Error handling standardized"
+      ]
+    },
+    {
+      "id": "T24",
+      "title": "Create Admin Usage Documentation",
+      "description": "Write comprehensive documentation for admin panel usage and deployment.",
+      "command": "/generate",
+      "params": {
+        "type": "documentation",
+        "target_file": "docs/admin_panel.md",
+        "description": "User guide, deployment instructions, and security notes"
+      },
+      "status": "todo",
+      "acceptance_criteria": [
+        "Step-by-step admin usage guide",
+        "Deployment instructions for replacing JSON",
+        "Security considerations documented",
+        "Troubleshooting section"
+      ]
+    }
+  ],
+  "log": [
+    {
+      "ts": "2025-10-31T00:00:00Z",
+      "message": "Created detailed strategic plan with quality gates and risk mitigation"
+    },
+    {
+      "ts": "2025-10-31T12:00:00Z",
+      "message": "Completed T01: Created comprehensive catalog schema validator with AJV integration, JSDoc documentation, and semantic validation for unique IDs and cross-references"
+    },
+    {
+      "ts": "2025-10-31T13:00:00Z",
+      "message": "Completed T02: Refined catalog schema validator with TypeScript-style JSDoc, user-friendly error messages, batch validation utility, performance optimizations, and Vue.js project conventions"
+    },
+    {
+      "ts": "2025-10-31T14:00:00Z",
+      "message": "Completed T03: Created admin authentication system with AdminLoginView component, comprehensive router configuration with navigation guards, and AdminDashboardView placeholder with session management and UI structure"
+    },
+    {
+      "ts": "2025-10-31T15:00:00Z",
+      "message": "Completed T04: Refined AdminLoginView with comprehensive input sanitization, rate limiting, constant-time comparison, WCAG 2.1 AA accessibility compliance, enhanced error handling without sensitive logging, and responsive design matching app theme with security-focused UX improvements"
+    }
+  ]
+}
+
+
