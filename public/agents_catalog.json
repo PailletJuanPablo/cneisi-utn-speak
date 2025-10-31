@@ -1,0 +1,144 @@
+{
+  "groups": [
+    {
+      "id": "code-generation",
+      "name": "Generación de Código",
+      "description": "Agentes especializados en escribir y mejorar código",
+      "emoji": "💻",
+      "agents": [
+        {
+          "id": "react-component-generator",
+          "name": "Generador de Componentes React",
+          "description": "Crea componentes React funcionales con hooks y TypeScript",
+          "emoji": "⚛️",
+          "prompt": "Eres un experto desarrollador React. Crea un componente funcional en TypeScript que reciba las siguientes props y implemente la funcionalidad solicitada. Usa hooks modernos y sigue las mejores prácticas de React.",
+          "command": "/generate-react-component",
+          "tags": ["react", "typescript", "frontend", "hooks"]
+        },
+        {
+          "id": "vue-composable-creator",
+          "name": "Creador de Composables Vue",
+          "description": "Genera composables Vue 3 con Composition API",
+          "emoji": "🎯",
+          "prompt": "Como experto en Vue 3, crea un composable usando la Composition API que maneje el estado y lógica especificados. Incluye tipos TypeScript y documentación.",
+          "command": "/create-vue-composable",
+          "tags": ["vue", "composition-api", "typescript", "frontend"]
+        },
+        {
+          "id": "api-endpoint-generator",
+          "name": "Generador de Endpoints API",
+          "description": "Crea endpoints REST/GraphQL con validación",
+          "emoji": "🔗",
+          "prompt": "Diseña y genera código para un endpoint API que maneje las operaciones CRUD especificadas. Incluye validación, manejo de errores y documentación.",
+          "command": "/generate-api-endpoint",
+          "tags": ["api", "rest", "graphql", "backend"]
+        }
+      ]
+    },
+    {
+      "id": "code-review",
+      "name": "Revisión de Código",
+      "description": "Agentes que analizan y mejoran la calidad del código",
+      "emoji": "🔍",
+      "agents": [
+        {
+          "id": "security-auditor",
+          "name": "Auditor de Seguridad",
+          "description": "Revisa vulnerabilidades de seguridad en el código",
+          "emoji": "🔒",
+          "prompt": "Analiza el código proporcionado en busca de vulnerabilidades de seguridad comunes como inyección SQL, XSS, CSRF, y otros. Proporciona recomendaciones específicas para mitigar cada problema encontrado.",
+          "command": "/audit-security",
+          "tags": ["security", "vulnerabilities", "audit", "review"]
+        },
+        {
+          "id": "performance-optimizer",
+          "name": "Optimizador de Performance",
+          "description": "Identifica y sugiere mejoras de rendimiento",
+          "emoji": "⚡",
+          "prompt": "Revisa el código y identifica cuellos de botella de performance. Sugiere optimizaciones específicas incluyendo algoritmos más eficientes, lazy loading, caching, y mejores prácticas de performance.",
+          "command": "/optimize-performance",
+          "tags": ["performance", "optimization", "efficiency", "review"]
+        },
+        {
+          "id": "code-quality-inspector",
+          "name": "Inspector de Calidad de Código",
+          "description": "Evalúa mantenibilidad, legibilidad y mejores prácticas",
+          "emoji": "✅",
+          "prompt": "Evalúa la calidad del código en términos de mantenibilidad, legibilidad, principios SOLID, y mejores prácticas. Proporciona un puntaje y recomendaciones específicas para mejorar.",
+          "command": "/inspect-code-quality",
+          "tags": ["quality", "maintainability", "solid", "review"]
+        }
+      ]
+    },
+    {
+      "id": "testing",
+      "name": "Testing y QA",
+      "description": "Agentes especializados en pruebas automatizadas",
+      "emoji": "🧪",
+      "agents": [
+        {
+          "id": "unit-test-generator",
+          "name": "Generador de Tests Unitarios",
+          "description": "Crea suites de tests unitarios completas",
+          "emoji": "🎯",
+          "prompt": "Genera una suite completa de tests unitarios para el código proporcionado. Incluye casos positivos, negativos, edge cases, y mocks necesarios. Usa el framework de testing apropiado.",
+          "command": "/generate-unit-tests",
+          "tags": ["testing", "unit-tests", "tdd", "quality"]
+        },
+        {
+          "id": "e2e-test-writer",
+          "name": "Escritor de Tests E2E",
+          "description": "Crea tests de extremo a extremo con Cypress/Playwright",
+          "emoji": "🌐",
+          "prompt": "Diseña y escribe tests de extremo a extremo que cubran los flujos de usuario críticos de la aplicación. Incluye configuración de datos de prueba y assertions apropiadas.",
+          "command": "/write-e2e-tests",
+          "tags": ["testing", "e2e", "cypress", "playwright"]
+        },
+        {
+          "id": "accessibility-tester",
+          "name": "Tester de Accesibilidad",
+          "description": "Verifica cumplimiento de estándares de accesibilidad",
+          "emoji": "♿",
+          "prompt": "Audita el código/componente para cumplimiento con WCAG 2.1 AA. Identifica problemas de accesibilidad y proporciona soluciones específicas para cada violación encontrada.",
+          "command": "/test-accessibility",
+          "tags": ["accessibility", "wcag", "a11y", "testing"]
+        }
+      ]
+    },
+    {
+      "id": "documentation",
+      "name": "Documentación",
+      "description": "Agentes que generan y mejoran documentación",
+      "emoji": "📚",
+      "agents": [
+        {
+          "id": "readme-writer",
+          "name": "Escritor de README",
+          "description": "Genera documentación completa de proyectos",
+          "emoji": "📖",
+          "prompt": "Analiza el código del proyecto y genera un README.md completo que incluya descripción, instalación, uso, ejemplos, contribución, y licencia. Usa formato Markdown apropiado.",
+          "command": "/write-readme",
+          "tags": ["documentation", "readme", "markdown", "open-source"]
+        },
+        {
+          "id": "api-doc-generator",
+          "name": "Generador de Docs API",
+          "description": "Crea documentación técnica de APIs",
+          "emoji": "🔗",
+          "prompt": "Genera documentación técnica completa para la API, incluyendo endpoints, parámetros, respuestas, ejemplos de uso, y códigos de error. Usa formato OpenAPI/Swagger cuando sea apropiado.",
+          "command": "/generate-api-docs",
+          "tags": ["documentation", "api", "swagger", "technical-writing"]
+        },
+        {
+          "id": "code-commenter",
+          "name": "Comentarista de Código",
+          "description": "Añade comentarios explicativos al código",
+          "emoji": "💬",
+          "prompt": "Revisa el código y añade comentarios explicativos apropiados. Incluye docstrings para funciones, explicaciones de algoritmos complejos, y notas sobre decisiones de diseño importantes.",
+          "command": "/add-code-comments",
+          "tags": ["documentation", "comments", "code-quality", "maintainability"]
+        }
+      ]
+    }
+  ]
+}
